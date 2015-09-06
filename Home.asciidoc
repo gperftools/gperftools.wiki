@@ -56,6 +56,7 @@ image::https://raw.githubusercontent.com/gperftools/gperftools/master/doc/pprof-
 * http://htmlpreview.github.io/?https://github.com/gperftools/gperftools/blob/master/doc/heap_checker.html[doc/heap_checker.html heap-checking using tcmalloc]
 * http://htmlpreview.github.io/?https://github.com/gperftools/gperftools/blob/master/doc/heapprofile.html[doc/heapprofile.html heap-profiling using tcmalloc]
 * http://htmlpreview.github.io/?https://github.com/gperftools/gperftools/blob/master/doc/heapprofile.html[doc/cpuprofile.html CPU profiler]
+* http://shiningray.cn/tcmalloc-thread-caching-malloc.html[tcmalloc.html documentation in Chinese (against perftools 0.94)]
 
 == Downloads
 

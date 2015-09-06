@@ -2,11 +2,15 @@
 
 (originally Google Performance Tools)
 
-The fastest malloc we've seen; works particularly well with threads and STL. Also: thread-friendly heap-checker, heap-profiler, and cpu-profiler.
+The fastest malloc we've seen; works particularly well with threads
+and STL. Also: thread-friendly heap-checker, heap-profiler, and
+cpu-profiler.
 
 == Overview
 
-gperftools is a collection of a high-performance multi-threaded malloc() implementation, plus some pretty nifty performance analysis tools.
+gperftools is a collection of a high-performance multi-threaded
+malloc() implementation, plus some pretty nifty performance analysis
+tools.
 
 gperftools is distributed under the terms of the BSD License.
 
@@ -41,7 +45,8 @@ CPUPROFILE=/tmp/profile ./myprogram
 
 == Sample Output
 
-The heap profiler can pop up a window that displays information as a directed graph:
+The heap profiler can pop up a window that displays information as a
+directed graph:
 
 image::https://raw.githubusercontent.com/gperftools/gperftools/master/doc/heap-example1.png[]
 
@@ -60,15 +65,25 @@ image::https://raw.githubusercontent.com/gperftools/gperftools/master/doc/pprof-
 
 == Downloads
 
-For downloads, please visit our 
+For downloads, please visit our
 https://github.com/gperftools/gperftools/releases[Downloads Page].
 
 == Links to Other Sites
 
-Russ Cox's http://code.google.com/p/gperftools-httpd[gperftools-httpd], a simple http server based on thttpd that enables remote profiling via google-perftool's pprof.
+Russ Cox's
+http://code.google.com/p/gperftools-httpd[gperftools-httpd], a simple
+http server based on thttpd that enables remote profiling via
+google-perftool's pprof.
 
-Brett Viren's http://minos.phy.bnl.gov/~bviren/minos/software/prof/PerfTools/[Perftools] project at the Brookhaven National Laboratory -- a similar project with the same name as Google's. http://minos.phy.bnl.gov/~bviren/minos/software/prof/PerfTools/doc/[[docs]], http://minos.phy.bnl.gov/~bviren/minos/software/prof/PerfTools.tgz[[download]]  	    	
+Brett Viren's
+http://minos.phy.bnl.gov/~bviren/minos/software/prof/PerfTools/[Perftools]
+project at the Brookhaven National Laboratory -- a similar project
+with the same name as
+Google's. http://minos.phy.bnl.gov/~bviren/minos/software/prof/PerfTools/doc/[[docs]],
+http://minos.phy.bnl.gov/~bviren/minos/software/prof/PerfTools.tgz[[download]]
 
 == Questions and Feedback
 
-While this wiki page allows comments, I don't check it very often.  If you have questions, comments, or feedback, please direct them to google-perftools@googlegroups.com.
+While this wiki page allows comments, I don't check it very often.  If
+you have questions, comments, or feedback, please direct them to
+google-perftools@googlegroups.com.

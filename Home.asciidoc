@@ -75,13 +75,6 @@ http://code.google.com/p/gperftools-httpd[gperftools-httpd], a simple
 http server based on thttpd that enables remote profiling via
 google-perftool's pprof.
 
-Brett Viren's
-http://minos.phy.bnl.gov/~bviren/minos/software/prof/PerfTools/[Perftools]
-project at the Brookhaven National Laboratory -- a similar project
-with the same name as
-Google's. http://minos.phy.bnl.gov/~bviren/minos/software/prof/PerfTools/doc/[[docs]],
-http://minos.phy.bnl.gov/~bviren/minos/software/prof/PerfTools.tgz[[download]]
-
 == Questions and Feedback
 
 If you have questions, comments, or feedback, please direct them to

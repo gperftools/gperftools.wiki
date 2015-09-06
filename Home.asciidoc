@@ -41,11 +41,11 @@ CPUPROFILE=/tmp/profile ./myprogram
 
 The heap profiler can pop up a window that displays information as a directed graph:
 
-image::https://raw.githubusercontent.com/gperftools/gperftools/master/doc/heap-example1.png
+image::https://raw.githubusercontent.com/gperftools/gperftools/master/doc/heap-example1.png[]
 
 The cpu profiler can produce a weighted call graph:
 
-image::https://raw.githubusercontent.com/gperftools/gperftools/master/doc/pprof-vsnprintf.gif
+image::https://raw.githubusercontent.com/gperftools/gperftools/master/doc/pprof-vsnprintf.gif[]
 
 
 == Documentation

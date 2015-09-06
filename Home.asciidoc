@@ -84,6 +84,5 @@ http://minos.phy.bnl.gov/~bviren/minos/software/prof/PerfTools.tgz[[download]]
 
 == Questions and Feedback
 
-While this wiki page allows comments, I don't check it very often.  If
-you have questions, comments, or feedback, please direct them to
+If you have questions, comments, or feedback, please direct them to
 google-perftools@googlegroups.com.

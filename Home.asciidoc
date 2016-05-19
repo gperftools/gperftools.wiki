@@ -79,4 +79,4 @@ google-perftool's pprof.
 == Questions and Feedback
 
 If you have questions, comments, or feedback, please direct them to
-google-perftools@googlegroups.com.
+gperftools@googlegroups.com.

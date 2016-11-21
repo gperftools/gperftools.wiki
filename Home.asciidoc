@@ -58,10 +58,10 @@ image::https://raw.githubusercontent.com/gperftools/gperftools/master/doc/pprof-
 
 == Documentation
 
-* http://htmlpreview.github.io/?https://github.com/gperftools/gperftools/blob/master/doc/tcmalloc.html[doc/tcmalloc.html thread-caching malloc]
-* http://htmlpreview.github.io/?https://github.com/gperftools/gperftools/blob/master/doc/heap_checker.html[doc/heap_checker.html heap-checking using tcmalloc]
-* http://htmlpreview.github.io/?https://github.com/gperftools/gperftools/blob/master/doc/heapprofile.html[doc/heapprofile.html heap-profiling using tcmalloc]
-* http://htmlpreview.github.io/?https://github.com/gperftools/gperftools/blob/master/doc/cpuprofile.html[doc/cpuprofile.html CPU profiler]
+* https://gperftools.github.io/gperftools/tcmalloc.html[docs/tcmalloc.html thread-caching malloc]
+* https://gperftools.github.io/gperftools/heap_checker.html[docs/heap_checker.html heap-checking using tcmalloc]
+* https://gperftools.github.io/gperftools/heapprofile.html[docs/heapprofile.html heap-profiling using tcmalloc]
+* https://gperftools.github.io/gperftools/cpuprofile.html[docs/cpuprofile.html CPU profiler]
 * http://shiningray.cn/tcmalloc-thread-caching-malloc.html[tcmalloc.html documentation in Chinese (against perftools 0.94)]
 
 == Downloads

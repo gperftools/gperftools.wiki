@@ -30,7 +30,7 @@ Note that most mallocs will work around RLIMIT_DATA (which makes sbrk fail) by u
 
 ### 32-bit app exhausting all of address space
 
-With today's systems routinely equipped with far more than 4 gigs of ram it is not hard programs to allocate 4 gigs and more without exhausting physical ram. But since 32-but programs have limited address space, they'll hit ENOMEM when reaching 4 gig limit.
+With today's systems routinely equipped with far more than 4 gigs of ram it is not hard programs to allocate 4 gigs and more without exhausting physical ram. But since 32-bit programs have limited address space, they'll hit ENOMEM when reaching 4 gig limit.
 
 Certain kinds of address space abuse in 64 bit programs could in theory trigger ENOMEM too. I.e. because most 64-bit cpus don't really have fully usable 64-bits of address space. Usually something like 48 bits.
 

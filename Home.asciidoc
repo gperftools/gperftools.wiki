@@ -1,6 +1,5 @@
 = gperftools image:https://travis-ci.org/gperftools/gperftools.svg?branch=master["Build Status", link="https://travis-ci.org/gperftools/gperftools"]
 
-
 (originally Google Performance Tools)
 
 The fastest malloc we've seen; works particularly well with threads
@@ -10,10 +9,22 @@ cpu-profiler.
 == Overview
 
 gperftools is a collection of a high-performance multi-threaded
-malloc() implementation, plus some pretty nifty performance analysis
+`malloc()` implementation, plus some pretty nifty performance analysis
 tools.
 
 gperftools is distributed under the terms of the BSD License.
+
+== Downloads
+
+For downloads, please visit our
+https://github.com/gperftools/gperftools/releases[Downloads Page].
+
+== Documentation
+
+* https://gperftools.github.io/gperftools/tcmalloc.html[Thread-caching (TC) malloc (docs/tcmalloc.html)]
+* https://gperftools.github.io/gperftools/heap_checker.html[Heap-checking using tcmalloc (docs/heap_checker.html)]
+* https://gperftools.github.io/gperftools/heapprofile.html[Heap-profiling using tcmalloc (docs/heapprofile.html)]
+* https://gperftools.github.io/gperftools/cpuprofile.html[CPU profiler (docs/cpuprofile.html)]
 
 == Example
 
@@ -49,29 +60,17 @@ CPUPROFILE=/tmp/profile ./myprogram
 The heap profiler can pop up a window that displays information as a
 directed graph:
 
-image::https://raw.githubusercontent.com/gperftools/gperftools/master/doc/heap-example1.png[]
+image::https://raw.githubusercontent.com/gperftools/gperftools/master/docs/heap-example1.png[]
 
 The cpu profiler can produce a weighted call graph:
 
-image::https://raw.githubusercontent.com/gperftools/gperftools/master/doc/pprof-vsnprintf.gif[]
-
-
-== Documentation
-
-* https://gperftools.github.io/gperftools/tcmalloc.html[docs/tcmalloc.html thread-caching malloc]
-* https://gperftools.github.io/gperftools/heap_checker.html[docs/heap_checker.html heap-checking using tcmalloc]
-* https://gperftools.github.io/gperftools/heapprofile.html[docs/heapprofile.html heap-profiling using tcmalloc]
-* https://gperftools.github.io/gperftools/cpuprofile.html[docs/cpuprofile.html CPU profiler]
-* http://shiningray.cn/tcmalloc-thread-caching-malloc.html[tcmalloc.html documentation in Chinese (against perftools 0.94)]
-
-== Downloads
-
-For downloads, please visit our
-https://github.com/gperftools/gperftools/releases[Downloads Page].
+image::https://raw.githubusercontent.com/gperftools/gperftools/master/docs/pprof-vsnprintf.gif[]
 
 == Links to Other Sites
 
-Russ Cox's
+* http://shiningray.cn/tcmalloc-thread-caching-malloc.html[tcmalloc documentation in Chinese (against perftools 0.94)]
+
+* Russ Cox's
 http://code.google.com/p/gperftools-httpd[gperftools-httpd], a simple
 http server based on thttpd that enables remote profiling via
 google-perftool's pprof.

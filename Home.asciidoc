@@ -78,7 +78,7 @@ google-perftool's pprof.
 
 * robbinfan's https://github.com/robbinfan/cloud-perf[cloud-perf], a simple web service that enables remote profiling and generate svg/flamegraph via pprof.
 
-== Questions and Feedback all
+== Questions and Feedback
 
 If you have questions, comments, or feedback, please direct them to
 gperftools@googlegroups.com.

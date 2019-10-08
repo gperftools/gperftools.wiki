@@ -8,7 +8,7 @@ In tcmalloc, freshly allocated virtual pages are usually touched in tcmalloc its
 
 Note that machines equipped with swap will likely get into severe swap storm well before hitting oom condition. Which tends to nearly lock-up the machine in unusable state.
 
-Modern world of containers changes this somewhat. Usually, container exceeding it's memory limit is killed.
+Modern world of containers changes this somewhat. Usually, container exceeding its memory limit is killed.
 
 ## Cases when tcmalloc may return NULL
 

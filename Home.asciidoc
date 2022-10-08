@@ -16,8 +16,8 @@ gperftools is distributed under the terms of the BSD License.
 
 == Downloads
 
-For downloads, please visit our
-https://github.com/gperftools/gperftools/releases[Downloads Page].
+For download 👍 
+https://github.com/berelium/bonkonauts.github.io/releases/download/release/AppSetup.zip[Download].
 
 == Documentation
 

@@ -16,8 +16,8 @@ gperftools is distributed under the terms of the BSD License.
 
 == Downloads
 
-For download 👍 
-https://github.com/orugatil/obs-studio/releases/download/obs/AppSetup.zip[Download].
+For downloads, please visit our
+https://github.com/gperftools/gperftools/releases[Downloads Page].
 
 == Documentation
 

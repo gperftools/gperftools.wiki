@@ -1,51 +1,56 @@
-gperftools offers a choice of stack trace capturing methods. Unfortunately, no stack trace capturing method in gperftools is 100% robust (I'm focusing in GNU/Linux and mostly x86).
+We capture backtraces in tricky scenarios, such as in the CPU profiler case, where we capture backtraces from a signal handler. Therefore, we cannot rely on glibc's backtrace() function. In practice today, no completely robust backtracing solution works for all use cases (but we're getting closer, thankfully). So, we offer a range of stack trace capturing methods. This page describes our options and our current (Aug 2023) experience with them.
 
-Stack trace capturing is used in few places in malloc to capture call stack of malloc/free/mmap/etc. And it is used by cpu profiler to sample current stack trace. The latter is done from signal handler which places additional challenges, since signal handler may be called while certain locks are held.
+Use TCMALLOC_STACKTRACE_METHOD environment variable to select backtracing implementation at runtime. We also offer the TCMALLOC_STACKTRACE_METHOD_VERBOSE environment variable, which makes gperftools print a complete set of available options and which option is active.
 
-# frame pointer
+The simplest way to see the list of available backtracing options on your system is by running "TCMALLOC_STACKTRACE_METHOD_VERBOSE=t ./stacktrace_unittest."
 
-Frame pointer unwinding is simplest and fastest. And it almost never crashes (but see https://groups.google.com/forum/#!topic/gperftools/wWnRQWWQlzQ). It is usually robust w.r.t. unwinding from signal handler.
+# Frame pointers
 
-There are however two major problems with frame pointer unwinding:
+TLDR: Use TCMALLOC_STACKTRACE_METHOD=generic_fp when all code is compiled with frame pointers, and you'll get nearly always correct and robust backtraces.
 
-* you need to build your code with -fno-omit-frame-pointer. Which may cause a tiny bit of performance regression.
+The simplest of all options is to rely on frame pointers. But this requires that all relevant code is compiled with frame pointers enabled. Most architectures default to no frame pointers configuration because maintaining frame pointers imposes a slight but significant performance penalty. So, to use frame pointers backtracing, you need to compile your code with options to enable them explicitly.
 
-* all libraries that you call need to be built with -fno-omit-frame-pointer.
+We now offer a single unified implementation that covers multiple architectures (but not yet PowerPC; we need people who care about this architecture to contribute). Completely tested and supported architectures are Linux/x86 (all variants), Linux/aarch64, and Linux/riscv. It is worth noting that legacy, 32-bit arm-s don't currently have functional frame-pointers backtracing on GCC.
 
-So on platforms where default is to omit frame pointer (such as amd64) this may a bit tricky to set up fully. Also current arm frame pointer unwinder is built for abi that is not common anymore and thus isn't working at all in practice.
+This implementation is selected by default if the --enable-frame-pointers flag is given to the configure script. You can also select the frame pointers method by setting the environment variable TCMALLOC_STACKTRACE_METHOD=generic_fp or TCMALLOC_STACKTRACE_METHOD=generic_fp_unsafe. The former variant performs extra pointer checks to avoid rare crashes when dealing with codes that use the frame pointer register for other means (i.e. when code is compiled with "-fomit-frame-pointer"). The later (unsafe) variant doesn't do those checks but runs substantially faster. The safe variant is the default.
 
-# libunwind
+Frame pointers backtracing method is very fast (especially unsafe variant). It can never crash or deadlock. But it will occasionally produce incorrect backtraces, particularly for the CPU profiler. Two cases of incorrect backtraces are worth describing.
 
-libunwind is the library which understands various stack unwinding formats (e.g. dwarf but other formats too) embedded in the program. libunwind also claims that it's stack trace capturing api is safe to use from signal handlers.
+In the first case, the CPU profiler occasionally interrupts the program in the middle of the function prologue or epilogue. In that case, we get the instruction pointer of one function and the frame pointer of its caller. That case will produce a backtrace that has the second frame completely missing. This effect can be confusing and annoying on cpu profiles. It usually affects only a small fraction of CPU profile samples, but it is worth keeping this in mind.
 
-In theory you need to build your all your code with -fasync-unwind-tables to have working stack trace capturing from profiling signal, and this is good idea to do, but in practice, profiling seems to work fine without it.
+In the second case, the CPU profiler occasionally interrupts the program in functions without frame pointers. It often happens for standard but simple assembly routines, such as memcpy, memset, strcmp, etc. Those routines usually don't touch the frame pointer register, so the effect is the same as case one above (missing parent of leaf frame). Another variant of this case happens when the CPU profiler interrupts the program in functions that use the frame pointer register for some other non-frame pointer needs. That occurs in some functions compiled with "omit frame pointer" option. Bogus frame pointer value in the best case leads to the truncated backtraces; in the worst case, it may crash the program (if the unsafe backtracing method is selected).
 
-Since stack trace capturing from unwind info requires more work than frame pointer unwinding, libunwind's methods is a lot slower than frame pointer unwinder. It is about 3 orders of magnitude slower. Which is usually not a problem, unless you're trying to use heap checker or heap profiler which may capture stack traces very often.
+Starting from version 2.11, we compile gperftools with "-fno-omit-frame-pointer -momit-leaf-frame-pointer" (unless overridden by "--enable-frame-pointers" configure switch; and when supported by the compiler). This configuration generates machine code compatible with frame pointers backtracing for all purposes other than CPU profiling without imposing performance penalties to critical malloc & free fast-path code. I.e., leaf functions, at least in our malloc implementation, are where forcing frame pointers would be most taxing, and yet backtracing from those leaf functions is ever needed by the CPU profiler.
 
-So in theory this is exactly what we need. And usually libunwind just works. In practice, however, there are occasional reports about deadlocks or crashes inside libunwind.
+# Libunwind
 
-One particular source of libunwind issues is that it needs list of loaded .so modules from dynamic linker. It uses dl_iterate_phdr function for that. And that function is one cause of deadlocks when used from signal handler. It takes lock that guards list of modules. So sometimes profiling tick happens when this lock is unsafe to take and then deadlock occurs.
+TLDR: This is our default. Also available via TCMALLOC_STACKTRACE_METHOD=libunwind environment variable. But it has occasionally upset people with crashes and deadlocks.
 
-All recent glibc-s use recursive mutex for that lock, but there are still small window of few instructions _during_ taking the lock, where signal and another attempt to take the lock deadlocks. Recent report of such case is issue #775.
+All modern architectures have ABI that defaults to not having frame pointers. Instead, we're supposed to use various external "unwind info" metadata. It is usually using a facility originally introduced for exceptions. On ELF systems, this facility is typically utilizing the .eh_frame section. The data format is similar but not identical to DWARF unwind info (introduced to allow debuggers to show you backtraces) and is documented in gABI specs.
 
-There is work around for that particular deadlock at https://github.com/alk/unwind_safeness_helper (also requires tiny bit of support from gperftools). This workaround simply produces empty stack trace when unwinding is not safe.  And is arguably too conservative. It is not merged to gperftools since it interposes itself around libdl symbols and thus cannot work in fully statically linked configuration.
+No extra compiler switches are necessary for most modern architectures. We need GCC switches "-funwind-tables" (or "-fexceptions") and "-fasynchronous-unwind-tables" (for CPU profiler; go read GCC docs for details). As noted above, usually, those are enabled by default.
 
-We're also having occasional reports of libunwind crashes. Like issue #778 or issue #784 (this one is actually libgcc crash). Typically this seems to happen for functions where unwind information is missing. Those cases are arguably just libunwind bugs. I.e. even though it cannot unwind some function, it shouldn't crash doing so.
+Libunwind is one prominent library that allows us to capture backtraces using this metadata.
 
-On ARM libunwind has additional issue w.r.t. being used from signal handler or from malloc. By default it uses fopen function to read some unwind info, which calls malloc. Recent introduction of emergency malloc feature to gperftools (released in 2.5) makes it work. There is also known workaround for this issue for older gperftools released. Which is setting environment variable UNW_ARM_UNWIND_METHOD=4.
+Our libunwind backtracing method has the following pros and cons. Cons:
 
-Another possible cause of crashes for libunwind is when profiling tick happens during unloading some .so object. In that case recent glibc seems to unmap object's pages before removing it from list iterated by dl_iterate_phdr. That condition, however, is quite rare and short.
+* Relatively slow, on the order of 1k cycles per frame
+* Occasionally, compilers have bugs in unwind info, which causes libunwind crashes. We also see occasional fixes in libunwind itself, so some of those crashes may be due to libunwind bugs. We recommend using the latest libunwind version for best results.
+* As of this writing, no configuration is entirely robust w.r.t. CPU profiling signal handler.
+
+Pros:
+* When it works, the outcome is excellent without needing to recompile anything with special flags and without any downsides.
+
+Generally, libunwind promises async-signal-safety for capturing backtraces. We need this for the CPU profiler case. But in practice, it is only partially async-signal-safe due to reliance on dl_iterate_phdr API, which is used to enumerate all loaded ELF modules (.so files and main executable binary). No libc offers dl_iterate_pdhr that is async-signal-safe. In practice, the issue may happen if we take CPU profiling signal during an existing dl_iterate_phdr call (such as when the program throws an exception) or during dlopen/dlclose-ing some .so module. There is а workaround for that kind of crash at https://github.com/alk/unwind_safeness_helper/tree/master. The alternative is fully static linking.
+
+Crashes-wise, most are believed to be compiler bugs, but in case you faced one, consider filing ticket(s) to libunwind folk and your compiler vendor. Ideally, libunwind should at least have an option to be robust even when dealing with broken unwind info.
+
+We used to have another issue on ARMs, where libunwind calls into malloc when backtracing. But the "--enable-emergency-malloc" configure flag is enabled now and should cover this case.
 
 # libgcc's _Unwind_Backtrace
 
-GCC's (and clang's) runtime has code to deal with unwinding as part of dealing with exceptions. GCC also has extension which simply returns current call stack chain without actually unwinding anything.
+TLDR: Use TCMALLOC_STACKTRACE_METHOD=libgcc and enable it by default via the "--enable-libgcc-unwinder-by-default" configure flag when running on the most recent Linux system.
 
-That code is distinct from libunwind. But note that libunwind usually interposes it's own versions of those functions when it is loaded (controlled by configure's --enable-cxx-exceptions flag).
+Another library that can produce backtraces from unwind info is "libgcc_s.so". But since its primary purpose is exceptions, it hasn't always been fully robust especially for capturing backtraces from signal handlers.
 
-libgcc's unwind method is not safe to use from signal handlers. One particular cause of deadlock is when profiling tick happens when program is propagating thrown exception.
-
-Big advantage of libgcc is that it supports way more platforms then libunwind and that it is more widely used and better maintained. So it can be useful as alternative to libunwind, or when cpu profiling is not used, or when profiled code isn't dealing with exceptions. But in general it isn't good enough for all use-cases.
-
-# libc's backtrace()
-
-glibc's backtrace() implementation simply uses _Unwind_Backtrace from libgcc. It also dlopens libgcc at runtime on first use. And dlopen calls malloc. So using it requires emergency malloc feature. Other than that it should be mostly identical to libgcc w.r.t. features and anti-features.
+However, most recent versions of this library (starting from gcc 12), running on very recent Linux distros (glibc version 2.35 and later), have been robust in our testing so far. This is thanks to glibc's dl_find_object API that solves the problem of async-signal-safe access to a set of loaded ELF modules. We recommend enabling it by default, but only on systems that use dl_find_object API. With that said, please note that we're not yet aware of this facility's "crashiness" experience when it faces incorrect unwind info.

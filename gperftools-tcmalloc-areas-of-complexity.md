@@ -74,7 +74,7 @@ Another notable thing is that on OSX, they have a special hook to do malloc stat
 
 Finally, all programs and libraries (especially) should strongly prefer spawning processes via posix_spawn rather than manually doing fork+exec. The reason is that posix_spawn is likely to be implemented via vfork or clone with CLONE_VFORK, which bypasses atfork handlers and thus has a strong chance of avoiding any trouble. It is faster, more modern, and generally a better-designed API. All recent versions of glibc do the right thing, too, for their implementations of higher-level process spawning APIs like popen or system.
 
-Capturing backtraces and emergency malloc
+## Capturing backtraces and emergency malloc
 
 Gperftools captures backtraces in various places, such as for heap growth tracking, heap sampling, heap checker, etc. Unfortunately, there is no universally available and completely robust backtrace capturing implementation. So we have a number and let people choose at build time and run time. See[ https://github.com/gperftools/gperftools/wiki/gperftools'-stacktrace-capturing-methods-and-their-issues](https://github.com/gperftools/gperftools/wiki/gperftools'-stacktrace-capturing-methods-and-their-issues) for details.
 

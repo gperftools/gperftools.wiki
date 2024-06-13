@@ -1,4 +1,3 @@
-# gperftools/tcmalloc areas of complexity
 
 Gperftools contains a somewhat advanced malloc, which also has several diagnostic features. Those advanced and diagnostic features rely on OS features that sometimes invoke malloc. This kind of mutual recursion creates an occasional challenge to avoid deadlocks or crashes.
 

@@ -2,9 +2,8 @@
 
 (originally Google Performance Tools)
 
-The fastest malloc we've seen; works particularly well with threads
-and STL. Also: thread-friendly heap-checker, heap-profiler, and
-cpu-profiler.
+One of the fastest mallocs; works particularly well with threads
+and STL. Also: heap-profiler, and cpu-profiler.
 
 == Overview
 
@@ -22,7 +21,6 @@ https://github.com/gperftools/gperftools/releases[Downloads Page].
 == Documentation
 
 * https://gperftools.github.io/gperftools/tcmalloc.html[Thread-caching (TC) malloc (docs/tcmalloc.html)]
-* https://gperftools.github.io/gperftools/heap_checker.html[Heap-checking using tcmalloc (docs/heap_checker.html)]
 * https://gperftools.github.io/gperftools/heapprofile.html[Heap-profiling using tcmalloc (docs/heapprofile.html)]
 * https://gperftools.github.io/gperftools/cpuprofile.html[CPU profiler (docs/cpuprofile.html)]
 * https://gperftools.github.io/gperftools/pprof_remote_servers.html[pprof and Remote Servers (docs/pprof_remote_servers.html)]
@@ -38,22 +36,24 @@ TC Malloc:
 gcc [...] -ltcmalloc
 ....
 
-Heap Checker:
+All our profilers output format that needs pprof program. Get it by e.g.:
 ....
-gcc [...] -o myprogram -ltcmalloc
-HEAPCHECK=normal ./myprogram
+go install github.com/google/pprof@latest
 ....
+Then consider adding $HOME/go/bin to your PATH.
 
 Heap Profiler:
 ....
 gcc [...] -o myprogram -ltcmalloc
 HEAPPROFILE=/tmp/netheap ./myprogram
+pprof --web ./myprogram /tmp/profile
 ....
 
 Cpu Profiler:
 ....
 gcc [...] -o myprogram -lprofiler
 CPUPROFILE=/tmp/profile ./myprogram
+pprof --web ./myprogram /tmp/profile
 ....
 
 == Sample Output
@@ -68,13 +68,6 @@ The cpu profiler can produce a weighted call graph:
 image::https://raw.githubusercontent.com/gperftools/gperftools/master/docs/pprof-vsnprintf.gif[]
 
 == Links to Other Sites
-
-* http://shiningray.cn/tcmalloc-thread-caching-malloc.html[tcmalloc documentation in Chinese (against perftools 0.94)]
-
-* Russ Cox's
-http://code.google.com/p/gperftools-httpd[gperftools-httpd], a simple
-http server based on thttpd that enables remote profiling via
-google-perftool's pprof.
 
 * robbinfan's https://github.com/robbinfan/cloud-perf[cloud-perf], a simple web service that enables remote profiling and generate svg/flamegraph via pprof.
 

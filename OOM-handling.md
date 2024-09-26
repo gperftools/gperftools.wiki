@@ -22,7 +22,7 @@ When mlockall is set, all memory allocations populate virtual pages with actual 
 
 ### TCMALLOC_HEAP_LIMIT_MB is set and app hits this limit.
 
-This is logical limit enforced by gperftools version of tcmalloc (but it isn't present in neither google-internal copy nor chromiums fork). Hitting this self-imposed limit will trigger oom handling as described above.
+This is logical limit enforced by gperftools version of tcmalloc. Hitting this self-imposed limit will trigger oom handling as described above. "Abseil" tcmalloc (at guthub.com/google/tcmalloc) has a similar feature (but they have made a choice to always crash on ooms).
 
 ### rlimit for address space or data size is set
 
@@ -30,7 +30,7 @@ Note that most mallocs will work around RLIMIT_DATA (which makes sbrk fail) by u
 
 ### 32-bit app exhausting all of address space
 
-With today's systems routinely equipped with far more than 4 gigs of ram it is not hard programs to allocate 4 gigs and more without exhausting physical ram. But since 32-bit programs have limited address space, they'll hit ENOMEM when reaching 4 gig limit.
+With today's systems routinely equipped with far more than 4 gigs of ram it is not hard for programs to allocate 4 gigs and more without exhausting physical ram. But since 32-bit programs have limited address space, they'll hit ENOMEM when reaching 4 gig limit.
 
 Certain kinds of address space abuse in 64 bit programs could in theory trigger ENOMEM too. I.e. because most 64-bit cpus don't really have fully usable 64-bits of address space. Usually something like 48 bits.
 
@@ -52,6 +52,6 @@ The author of this page thinks that it doesn't matter. But regardless of that, g
 
 In theory malloc returning NULL instead of crashing may help program survive. E.g. in the case of http or rpc server, some memory-expensive requests will fail, but less expensive requests will be handled. This is of course if program 100% correctly deals with memory failures, which is hard to implement (especially if your c++ program is built with -fno-exceptions) and even harder to test.
 
-Also, failing memory allocation or calling special out of memory handler (e.g. std::set_new_handler) may allow program to free some memory and retry memory allocation. Doing this correctly is nearly impossible though. new handler will be invoked under all kinds of locks, so what it can do is very limited (e.g. most likely at most releasing predefined set of objects a-la weak references). And most (if not all) malloc implementations cannot guarantee that such freeing will actually make enough usable space for original allocation to succeed. Original memcached tried this approach (incoming set would try to malloc for incoming value, and in case of failure it would free up to 50 most inactive values to free up space) and found it to be suboptimal.
+Also, failing memory allocation or calling special out of memory handler (e.g. std::set_new_handler) may allow program to free some memory and retry memory allocation. Doing this correctly is nearly impossible though. new handler will be invoked under all kinds of locks, so what it can do is very limited (e.g. most likely at most releasing predefined set of objects a-la weak references). And most (if not all) malloc implementations cannot guarantee that such freeing will actually make enough usable space for original allocation to succeed. Original memcached tried this approach (incoming "set" operation would try to malloc for incoming value, and in case of failure it would free up to 50 most inactive values to free up space and then retry) and found it to be suboptimal.
 
 In practice, operating at near limit will hurt malloc's fragmentation more and more. Resulting in decreasing of effective memory capacity of the process over time. So this isn't necessarily good choice too.

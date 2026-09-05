@@ -1,8 +1,12 @@
-We capture backtraces in tricky scenarios, such as in the CPU profiler case, where we capture backtraces from a signal handler. Therefore, we cannot rely on glibc's backtrace() function. In practice today, no completely robust backtracing solution works for all use cases (but we're getting closer, thankfully). So, we offer a range of stack trace capturing methods. This page describes our options and our current (Aug 2023) experience with them.
+We capture backtraces in tricky scenarios, such as in the CPU profiler case, where we capture backtraces from a signal handler. Therefore, we cannot rely on glibc's backtrace() function. In practice today, no completely robust backtracing solution works for all use cases (but we're getting closer, thankfully). So, we offer a range of stack trace capturing methods. This page describes our options and our current (Sep 2026) experience with them.
 
 Use TCMALLOC_STACKTRACE_METHOD environment variable to select backtracing implementation at runtime. We also offer the TCMALLOC_STACKTRACE_METHOD_VERBOSE environment variable, which makes gperftools print a complete set of available options and which option is active.
 
 The simplest way to see the list of available backtracing options on your system is by running "TCMALLOC_STACKTRACE_METHOD_VERBOSE=t ./stacktrace_unittest."
+
+# aw-backtrace
+
+aw-backtrace is recently released "perfect" backtracing solution. If you are running on Linux/amd64 or Linux/arm64 and you're running on recent enough glibc (2.35 or later; so that _dl_find_object is available), then this option should make backtraces both fast and reliable. As of this writing (Sep 2026) there is no gperftools release with this yet, so you may want to get gperftools from git.
 
 # Frame pointers
 
@@ -24,7 +28,7 @@ Starting from version 2.11, we compile gperftools with "-fno-omit-frame-pointer 
 
 # Libunwind
 
-TLDR: This is our default. Also available via TCMALLOC_STACKTRACE_METHOD=libunwind environment variable. But it has occasionally upset people with crashes and deadlocks.
+TLDR: This is our default. (Sep 2026: not anymore, see aw-backtrace above) Also available via TCMALLOC_STACKTRACE_METHOD=libunwind environment variable. But it has occasionally upset people with crashes and deadlocks.
 
 All modern architectures have ABI that defaults to not having frame pointers. Instead, we're supposed to use various external "unwind info" metadata. It is usually using a facility originally introduced for exceptions. On ELF systems, this facility is typically utilizing the .eh_frame section. The data format is similar but not identical to DWARF unwind info (introduced to allow debuggers to show you backtraces) and is documented in gABI specs.
 
